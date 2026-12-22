@@ -13,7 +13,6 @@ targets:
     dependencies:
       - target: BroadcastExtension
         embed: true
-      - target: LiveActivityWidget
         embed: true
     info:
       path: ScreenTranslate/Info.plist
@@ -76,30 +75,3 @@ targets:
         CODE_SIGNING_ALLOWED: NO
         CODE_SIGNING_REQUIRED: NO
 
-  LiveActivityWidget:
-    type: app-extension
-    platform: iOS
-    sources:
-      - LiveActivityWidget
-      - Shared/TranslationActivityAttributes.swift
-    info:
-      path: LiveActivityWidget/Info.plist
-      properties:
-        CFBundleDisplayName: 屏幕翻译灵动岛
-        NSExtension:
-          NSExtensionPointIdentifier: com.apple.widgetkit-extension
-    entitlements:
-      path: LiveActivityWidget/LiveActivityWidget.entitlements
-      properties:
-        com.apple.security.application-groups:
-          - group.5b9abdc7768c11f8.1
-    settings:
-      base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.hanzhenghang.screentranslate.widget
-        MARKETING_VERSION: "1.0"
-        CURRENT_PROJECT_VERSION: "1"
-        TARGETED_DEVICE_FAMILY: "1,2"
-        SWIFT_VERSION: "5.0"
-        SKIP_INSTALL: YES
-        CODE_SIGNING_ALLOWED: NO
-        CODE_SIGNING_REQUIRED: NO
