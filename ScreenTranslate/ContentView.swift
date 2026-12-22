@@ -7,6 +7,7 @@ import Vision
 
 struct ContentView: View {
     @StateObject private var pip = PiPManager()
+    @ObservedObject private var background = BackgroundTranslator.shared
     @State private var sourceCode: String =
         Shared.defaults.string(forKey: Shared.Key.sourceLanguage) ?? "auto"
     @State private var targetCode: String =
@@ -113,6 +114,16 @@ struct ContentView: View {
                       systemImage: pip.isActive ? "pip.exit" : "pip.enter")
             }
             .buttonStyle(.borderedProminent)
+            Toggle("语音播报译文（不用小窗）", isOn: Binding(
+                get: { background.voiceOn },
+                set: { background.setVoice($0) }
+            ))
+            Toggle("灵动岛显示译文（不用小窗）", isOn: Binding(
+                get: { background.islandOn },
+                set: { background.setIsland($0) }
+            ))
+            Text("开广播后打开上面任意一个，切到游戏/聊天即可，不用开小窗。")
+                .font(.footnote).foregroundStyle(.secondary)
             if !pip.statusMessage.isEmpty {
                 Text(pip.statusMessage).font(.footnote).foregroundStyle(.secondary)
             }
