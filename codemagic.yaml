@@ -1,0 +1,32 @@
+workflows:
+  ios-ipa:
+    name: ScreenTranslate IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: latest
+    scripts:
+      - name: Show Xcode version
+        script: xcodebuild -version
+      - name: Generate app icon
+        script: swift Tools/make_icon.swift ScreenTranslate/Assets.xcassets/AppIcon.appiconset/icon-1024.png
+      - name: Install XcodeGen
+        script: brew install xcodegen
+      - name: Generate project
+        script: xcodegen generate
+      - name: Build unsigned app
+        script: |
+          xcodebuild -project ScreenTranslate.xcodeproj -scheme ScreenTranslate \
+            -configuration Release -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            build
+      - name: Package IPA
+        script: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/ScreenTranslate.app Payload/
+          ls -R Payload/ScreenTranslate.app/PlugIns || true
+          zip -r ScreenTranslate.ipa Payload
+          ls -lh ScreenTranslate.ipa
+    artifacts:
+      - ScreenTranslate.ipa
