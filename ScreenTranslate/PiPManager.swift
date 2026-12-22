@@ -1,6 +1,7 @@
 import AVFoundation
 import AVKit
 import CoreMedia
+import CoreImage
 import UIKit
 
 /// Floating picture-in-picture window that shows the latest translation
@@ -91,6 +92,22 @@ final class PiPManager: NSObject, ObservableObject {
     private func renderTextFrame(_ text: String) -> CVPixelBuffer? {
         let width = 1020
         let height = 638
+        let size = CGSize(width: width, height: height)
+        let renderer = UIGraphicsImageRenderer(size: size)
+        let image = renderer.image { _ in
+            UIColor(red: 0.05, green: 0.05, blue: 0.08, alpha: 1).setFill()
+            UIRectFill(CGRect(origin: .zero, size: size))
+            let paragraph = NSMutableParagraphStyle()
+            paragraph.lineSpacing = 10
+            let attributes: [NSAttributedString.Key: Any] = [
+                .font: UIFont.systemFont(ofSize: 46, weight: .semibold),
+                .foregroundColor: UIColor.white,
+                .paragraphStyle: paragraph,
+            ]
+            let rect = CGRect(x: 36, y: 32, width: size.width - 72, height: size.height - 64)
+            (text as NSString).draw(with: rect, options: [.usesLineFragmentOrigin], attributes: attributes, context: nil)
+        }
+        guard let cgImage = image.cgImage else { return nil }
         var pixelBuffer: CVPixelBuffer?
         let attrs: [String: Any] = [
             kCVPixelBufferCGImageCompatibilityKey as String: true,
@@ -101,37 +118,7 @@ final class PiPManager: NSObject, ObservableObject {
             kCVPixelFormatType_32BGRA, attrs as CFDictionary, &pixelBuffer
         )
         guard status == kCVReturnSuccess, let buffer = pixelBuffer else { return nil }
-
-        CVPixelBufferLockBaseAddress(buffer, [])
-        defer { CVPixelBufferUnlockBaseAddress(buffer, []) }
-        guard let context = CGContext(
-            data: CVPixelBufferGetBaseAddress(buffer),
-            width: width, height: height,
-            bitsPerComponent: 8,
-            bytesPerRow: CVPixelBufferGetBytesPerRow(buffer),
-            space: CGColorSpaceCreateDeviceRGB(),
-            bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue
-                | CGBitmapInfo.byteOrder32Little.rawValue
-        ) else { return nil }
-
-        // Background
-        context.setFillColor(UIColor(red: 0.05, green: 0.05, blue: 0.08, alpha: 1).cgColor)
-        context.fill(CGRect(x: 0, y: 0, width: width, height: height))
-
-        // Text (flip coordinates for UIKit-style drawing)
-        context.translateBy(x: 0, y: CGFloat(height))
-        context.scaleBy(x: 1, y: -1)
-        UIGraphicsPushContext(context)
-        let paragraph = NSMutableParagraphStyle()
-        paragraph.lineSpacing = 8
-        let attributes: [NSAttributedString.Key: Any] = [
-            .font: UIFont.systemFont(ofSize: 46, weight: .semibold),
-            .foregroundColor: UIColor.white,
-            .paragraphStyle: paragraph,
-        ]
-        let rect = CGRect(x: 28, y: 24, width: width - 56, height: height - 48)
-        (text as NSString).draw(with: rect, options: [.usesLineFragmentOrigin], attributes: attributes, context: nil)
-        UIGraphicsPopContext()
+        CIContext().render(CIImage(cgImage: cgImage), to: buffer)
         return buffer
     }
 
