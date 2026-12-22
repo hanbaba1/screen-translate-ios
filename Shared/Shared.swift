@@ -2,7 +2,29 @@ import Foundation
 import Vision
 
 enum Shared {
-    static let appGroup = "group.com.hanzhenghang.screentranslate"
+    /// 通用签名：不写死某张证书的 App Group。
+    /// 运行时从签名后 embedded.mobileprovision 的 Entitlements 里读
+    /// com.apple.security.application-groups，主 App 与广播扩展都按同一
+    /// 规则（优先通用组名，否则排序后第一个）选组，保证两边选到同一个。
+    /// 这样任何人的证书只要在签名时启用了应用程序组就能共用容器；
+    /// 读不到描述文件时回退到通用组名。
+    static let appGroup: String = {
+        let fallback = "group.com.hanzhenghang.screentranslate"
+        guard let url = Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision"),
+              let raw = try? Data(contentsOf: url),
+              let text = String(data: raw, encoding: .isoLatin1),
+              let start = text.range(of: "<?xml"),
+              let end = text.range(of: "</plist>"),
+              let plistData = String(text[start.lowerBound..<end.upperBound]).data(using: .utf8),
+              let plist = try? PropertyListSerialization.propertyList(from: plistData, format: nil),
+              let dict = plist as? [String: Any],
+              let entitlements = dict["Entitlements"] as? [String: Any],
+              let groups = entitlements["com.apple.security.application-groups"] as? [String],
+              !groups.isEmpty
+        else { return fallback }
+        if groups.contains(fallback) { return fallback }
+        return groups.sorted().first ?? fallback
+    }()
     static let broadcastBundleID = "com.hanzhenghang.screentranslate.broadcast"
 
     static var defaults: UserDefaults {
