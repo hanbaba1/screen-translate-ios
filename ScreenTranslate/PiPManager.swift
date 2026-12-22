@@ -173,7 +173,7 @@ final class PiPManager: NSObject, ObservableObject {
             // Screen frame fills the window.
             frameImage.draw(in: CGRect(origin: .zero, size: size))
             // Small patch at top-center (Dynamic Island area) to break recursion.
-            UIColor(white: 0.95, alpha: 0.85).setFill()
+            UIColor(white: 0.95, alpha: 0.45).setFill()
             UIRectFill(CGRect(x: size.width * 0.3, y: 0, width: size.width * 0.4, height: size.height * 0.06))
 
             // Translation labels pasted over the original text positions.
