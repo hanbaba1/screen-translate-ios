@@ -33,7 +33,7 @@ targets:
       path: ScreenTranslate/ScreenTranslate.entitlements
       properties:
         com.apple.security.application-groups:
-          - group.5b9abdc7768c11f8.1
+          - group.com.hanzhenghang.screentranslate
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.hanzhenghang.screentranslate
@@ -63,7 +63,7 @@ targets:
       path: BroadcastExtension/BroadcastExtension.entitlements
       properties:
         com.apple.security.application-groups:
-          - group.5b9abdc7768c11f8.1
+          - group.com.hanzhenghang.screentranslate
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.hanzhenghang.screentranslate.broadcast
