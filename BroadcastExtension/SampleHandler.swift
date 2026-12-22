@@ -45,7 +45,7 @@ final class SampleHandler: RPBroadcastSampleHandler {
         guard sampleBufferType == .video else { return }
         let now = CACurrentMediaTime()
         let wantFrame = now - lastFrameTime >= 0.5 && !frameBusy
-        let wantOCR = now - lastOCRTime >= 1.0 && !ocrBusy
+        let wantOCR = now - lastOCRTime >= 0.7 && !ocrBusy
         guard wantFrame || wantOCR else { return }
         guard let pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
         let orientation = Self.orientation(of: sampleBuffer)
@@ -171,7 +171,7 @@ final class SampleHandler: RPBroadcastSampleHandler {
                 guard seen.insert(t).inserted else { return nil }
                 return RawLine(text: t, box: obs.boundingBox)
             }
-        let lines = Array(rawLines.prefix(12))
+        let lines = Array(rawLines.prefix(20))
 
         guard !lines.isEmpty else {
             if !lastOverlayKey.isEmpty {
