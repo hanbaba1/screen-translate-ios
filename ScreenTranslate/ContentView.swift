@@ -119,7 +119,7 @@ struct ContentView: View {
             }
             // Host view for the PiP display layer (kept tiny, in hierarchy).
             PiPHostView(manager: pip)
-                .frame(width: 90, height: 195)
+                .frame(width: 65, height: 141)
                 .clipShape(RoundedRectangle(cornerRadius: 8))
         }
     }

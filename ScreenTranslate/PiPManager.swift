@@ -30,7 +30,7 @@ final class PiPManager: NSObject, ObservableObject {
     /// Portrait, phone-shaped, so the PiP window matches the screen.
     func makeHostView() -> UIView {
         if let hostView { return hostView }
-        let view = UIView(frame: CGRect(x: 0, y: 0, width: 180, height: 390))
+        let view = UIView(frame: CGRect(x: 0, y: 0, width: 130, height: 282))
         view.backgroundColor = .black
         displayLayer.frame = view.bounds
         displayLayer.videoGravity = .resizeAspectFill
@@ -129,7 +129,7 @@ final class PiPManager: NSObject, ObservableObject {
         guard abs(newSize.height - canvasSize.height) > 8 else { return }
         canvasSize = newSize
         // Keep the PiP window aspect in sync with the content.
-        let hostWidth: CGFloat = 180
+        let hostWidth: CGFloat = 130
         let hostHeight = (hostWidth * newSize.height / newSize.width).rounded()
         displayLayer.frame = CGRect(x: 0, y: 0, width: hostWidth, height: hostHeight)
         hostView?.frame = displayLayer.frame
