@@ -17,6 +17,41 @@ enum Shared {
         static let updatedAt = "updatedAt"
         static let region = "region"               // full / top / bottom
         static let history = "history"             // [String], newest last
+        static let overlayLines = "overlayLines"   // JSON [OverlayLine]
+        static let frameUpdatedAt = "frameUpdatedAt"
+    }
+
+    /// One OCR line with its translation and position.
+    /// x/y/w/h are normalized (0...1), Vision coordinates: origin bottom-left.
+    struct OverlayLine: Codable, Equatable {
+        var original: String
+        var translation: String
+        var x: Double
+        var y: Double
+        var w: Double
+        var h: Double
+    }
+
+    /// App Group shared container (frame.jpg lives here).
+    static var containerURL: URL? {
+        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroup)
+    }
+
+    static var frameFileURL: URL? {
+        containerURL?.appendingPathComponent("frame.jpg")
+    }
+
+    static func saveOverlayLines(_ lines: [OverlayLine]) {
+        if let data = try? JSONEncoder().encode(lines) {
+            defaults.set(data, forKey: Key.overlayLines)
+        }
+    }
+
+    static func loadOverlayLines() -> [OverlayLine] {
+        guard let data = defaults.data(forKey: Key.overlayLines),
+              let lines = try? JSONDecoder().decode([OverlayLine].self, from: data)
+        else { return [] }
+        return lines
     }
 
     struct LanguageOption: Identifiable, Hashable {
