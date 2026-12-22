@@ -50,7 +50,8 @@ final class SampleHandler: RPBroadcastSampleHandler {
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate
         request.recognitionLanguages = Shared.ocrLanguages(for: sourceCode)
-        request.usesLanguageCorrection = false
+        request.usesLanguageCorrection = true
+        request.minimumTextHeight = 0.012
         // Full-resolution frame + accurate OCR for small chat text.
         // Region of interest uses Vision coordinates (origin bottom-left).
         switch defaults.string(forKey: Shared.Key.region) ?? "full" {
@@ -71,9 +72,16 @@ final class SampleHandler: RPBroadcastSampleHandler {
         }
 
         let lines = (request.results ?? [])
-            .compactMap { $0.topCandidates(1).first?.string }
-            .map { $0.trimmingCharacters(in: .whitespaces) }
-            .filter { !$0.isEmpty }
+            .sorted { $0.boundingBox.origin.y > $1.boundingBox.origin.y }
+            .compactMap { obs -> String? in
+                guard let c = obs.topCandidates(1).first, c.confidence > 0.35 else { return nil }
+                let t = c.string.trimmingCharacters(in: .whitespaces)
+                guard t.count >= 2 else { return nil }
+                if t.range(of: #"^\d{1,2}:\d{2}$"#, options: .regularExpression) != nil { return nil }
+                let ownUI = ["屏幕翻译", "最新译文", "最近译文", "开启翻译小窗", "关闭翻译小窗", "下载 / 准备语言包", "实时屏幕翻译", "等待翻译"]
+                if ownUI.contains(where: { t.contains($0) }) { return nil }
+                return t
+            }
         let text = lines.joined(separator: "\n")
 
         guard !text.isEmpty, text != lastText else {
