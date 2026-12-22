@@ -24,6 +24,13 @@ final class PiPManager: NSObject, ObservableObject {
         view.backgroundColor = .black
         displayLayer.frame = view.bounds
         displayLayer.videoGravity = .resizeAspect
+        var timebase: CMTimebase?
+        CMTimebaseCreateWithSourceClock(allocator: kCFAllocatorDefault, sourceClock: CMClockGetHostTimeClock(), timebaseOut: &timebase)
+        if let timebase {
+            CMTimebaseSetTime(timebase, time: CMClockGetTime(CMClockGetHostTimeClock()))
+            CMTimebaseSetRate(timebase, rate: 1.0)
+            displayLayer.controlTimebase = timebase
+        }
         view.layer.addSublayer(displayLayer)
         hostView = view
         enqueueFrame()
@@ -84,7 +91,7 @@ final class PiPManager: NSObject, ObservableObject {
         guard let pixelBuffer = renderTextFrame(currentText),
               let sampleBuffer = makeSampleBuffer(from: pixelBuffer) else { return }
         if displayLayer.status == .failed {
-            displayLayer.flush()
+            displayLayer.flushAndRemoveImage()
         }
         displayLayer.enqueue(sampleBuffer)
     }
@@ -144,7 +151,12 @@ final class PiPManager: NSObject, ObservableObject {
             sampleTiming: &timing,
             sampleBufferOut: &sampleBuffer
         )
-        guard createStatus == noErr else { return nil }
+        guard createStatus == noErr, let sampleBuffer else { return nil }
+        if let attachments = CMSampleBufferGetSampleAttachmentsArray(sampleBuffer, createIfNecessary: true),
+           CFArrayGetCount(attachments) > 0 {
+            let dict = unsafeBitCast(CFArrayGetValueAtIndex(attachments, 0), to: CFMutableDictionary.self)
+            CFDictionarySetValue(dict, Unmanaged.passUnretained(kCMSampleAttachmentKey_DisplayImmediately).toOpaque(), Unmanaged.passUnretained(kCFBooleanTrue).toOpaque())
+        }
         return sampleBuffer
     }
 }
