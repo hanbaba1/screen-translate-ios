@@ -173,8 +173,8 @@ final class PiPManager: NSObject, ObservableObject {
             // Screen frame fills the window.
             frameImage.draw(in: CGRect(origin: .zero, size: size))
             // Blurred translucent patch over bottom-right (PiP corner) to break recursion.
-            let patch = CGRect(x: size.width * 0.55, y: size.height * 0.5, width: size.width * 0.45, height: size.height * 0.5)
-            if let cg = frameImage.cgImage, let crop = cg.cropping(to: CGRect(x: CGFloat(cg.width) * 0.55, y: CGFloat(cg.height) * 0.5, width: CGFloat(cg.width) * 0.45, height: CGFloat(cg.height) * 0.5)) {
+            let patch = CGRect(x: size.width * 0.62, y: size.height * 0.55, width: size.width * 0.38, height: size.height * 0.45)
+            if let cg = frameImage.cgImage, let crop = cg.cropping(to: CGRect(x: CGFloat(cg.width) * 0.62, y: CGFloat(cg.height) * 0.55, width: CGFloat(cg.width) * 0.38, height: CGFloat(cg.height) * 0.45)) {
                 UIImage(cgImage: crop).draw(in: patch, blendMode: .normal, alpha: 0.35)
             }
             UIColor.white.withAlphaComponent(0.45).setFill()
