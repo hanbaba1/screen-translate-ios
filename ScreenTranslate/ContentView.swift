@@ -47,6 +47,8 @@ struct ContentView: View {
             }
         }
         .onReceive(pollTimer) { _ in pollLatest() }
+        .onChange(of: sourceCode) { _, _ in saveLanguages() }
+        .onChange(of: targetCode) { _, _ in saveLanguages() }
         .onChange(of: photoItem) { _, newItem in
             guard let newItem else { return }
             Task { await translateScreenshot(item: newItem) }
@@ -185,8 +187,14 @@ struct ContentView: View {
             ? nil
             : Locale.Language(identifier: sourceCode)
         let target = Locale.Language(identifier: targetCode)
-        // Reassigning a fresh configuration re-triggers .translationTask.
-        translationConfig = TranslationSession.Configuration(source: source, target: target)
+        if var config = translationConfig {
+            config.source = source
+            config.target = target
+            config.invalidate()
+            translationConfig = config
+        } else {
+            translationConfig = TranslationSession.Configuration(source: source, target: target)
+        }
         status = "正在准备语言包，如弹出下载请确认…"
     }
 
