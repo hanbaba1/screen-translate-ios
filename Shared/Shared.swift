@@ -2,7 +2,7 @@ import Foundation
 import Vision
 
 enum Shared {
-    static let appGroup = "group.5b9abdc7768c11f8.1"
+    static let appGroup = "group.com.hanzhenghang.screentranslate"
     static let broadcastBundleID = "com.hanzhenghang.screentranslate.broadcast"
 
     static var defaults: UserDefaults {
