@@ -19,7 +19,7 @@ final class PiPManager: NSObject, ObservableObject {
     /// A small host view that must be in the view hierarchy for PiP to start.
     func makeHostView() -> UIView {
         if let hostView { return hostView }
-        let view = UIView(frame: CGRect(x: 0, y: 0, width: 160, height: 90))
+        let view = UIView(frame: CGRect(x: 0, y: 0, width: 340, height: 212))
         view.backgroundColor = .black
         displayLayer.frame = view.bounds
         displayLayer.videoGravity = .resizeAspect
@@ -64,6 +64,7 @@ final class PiPManager: NSObject, ObservableObject {
             let controller = AVPictureInPictureController(contentSource: source)
             controller.delegate = self
             controller.canStartPictureInPictureAutomaticallyFromInline = false
+            controller.requiresLinearPlayback = false
             pipController = controller
         }
         enqueueFrame()
@@ -88,8 +89,8 @@ final class PiPManager: NSObject, ObservableObject {
     }
 
     private func renderTextFrame(_ text: String) -> CVPixelBuffer? {
-        let width = 720
-        let height = 450
+        let width = 1020
+        let height = 638
         var pixelBuffer: CVPixelBuffer?
         let attrs: [String: Any] = [
             kCVPixelBufferCGImageCompatibilityKey as String: true,
@@ -124,7 +125,7 @@ final class PiPManager: NSObject, ObservableObject {
         let paragraph = NSMutableParagraphStyle()
         paragraph.lineSpacing = 8
         let attributes: [NSAttributedString.Key: Any] = [
-            .font: UIFont.systemFont(ofSize: 36, weight: .semibold),
+            .font: UIFont.systemFont(ofSize: 46, weight: .semibold),
             .foregroundColor: UIColor.white,
             .paragraphStyle: paragraph,
         ]
