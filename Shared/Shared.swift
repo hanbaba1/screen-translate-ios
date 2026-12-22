@@ -1,4 +1,5 @@
 import Foundation
+import Vision
 
 enum Shared {
     static let appGroup = "group.com.hanzhenghang.screentranslate"
@@ -24,30 +25,49 @@ enum Shared {
         var id: String { code }
     }
 
-    static let sourceOptions: [LanguageOption] = [
-        .init(code: "auto", name: "自动识别"),
-        .init(code: "en", name: "英语"),
+    /// Apple 本机翻译支持的全部语言（iOS 26）。
+    static let allLanguages: [LanguageOption] = [
+        .init(code: "zh-Hans", name: "简体中文"),
+        .init(code: "zh-Hant", name: "繁体中文"),
+        .init(code: "en", name: "英语（美国）"),
+        .init(code: "en-GB", name: "英语（英国）"),
         .init(code: "ja", name: "日语"),
         .init(code: "ko", name: "韩语"),
-        .init(code: "zh-Hant", name: "繁体中文"),
+        .init(code: "id", name: "印尼语"),
+        .init(code: "th", name: "泰语"),
+        .init(code: "vi", name: "越南语"),
         .init(code: "fr", name: "法语"),
         .init(code: "de", name: "德语"),
         .init(code: "es", name: "西班牙语"),
+        .init(code: "it", name: "意大利语"),
+        .init(code: "pt-BR", name: "葡萄牙语（巴西）"),
+        .init(code: "nl", name: "荷兰语"),
         .init(code: "ru", name: "俄语"),
-        .init(code: "th", name: "泰语"),
-        .init(code: "vi", name: "越南语"),
+        .init(code: "uk", name: "乌克兰语"),
+        .init(code: "pl", name: "波兰语"),
+        .init(code: "tr", name: "土耳其语"),
+        .init(code: "ar", name: "阿拉伯语"),
+        .init(code: "hi", name: "印地语"),
     ]
 
-    static let targetOptions: [LanguageOption] = [
-        .init(code: "zh-Hans", name: "简体中文"),
-        .init(code: "en", name: "英语"),
-        .init(code: "ja", name: "日语"),
-        .init(code: "ko", name: "韩语"),
-        .init(code: "zh-Hant", name: "繁体中文"),
-    ]
+    static let sourceOptions: [LanguageOption] =
+        [.init(code: "auto", name: "自动识别")] + allLanguages
 
-    /// Vision OCR recognition languages for a source code.
+    static let targetOptions: [LanguageOption] = allLanguages
+
+    /// Vision OCR recognition languages for a source code,
+    /// filtered to what Vision actually supports on this device.
     static func ocrLanguages(for source: String) -> [String] {
+        let wanted = rawOcrLanguages(for: source)
+        let supported = (try? VNRecognizeTextRequest.supportedRecognitionLanguages(
+            for: .accurate,
+            revision: VNRecognizeTextRequest.currentRevision
+        )) ?? []
+        let filtered = wanted.filter { supported.contains($0) }
+        return filtered.isEmpty ? ["en-US"] : filtered
+    }
+
+    private static func rawOcrLanguages(for source: String) -> [String] {
         switch source {
         case "ja": return ["ja-JP", "en-US"]
         case "ko": return ["ko-KR", "en-US"]
@@ -60,7 +80,17 @@ enum Shared {
         case "ru": return ["ru-RU", "en-US"]
         case "th": return ["th-TH", "en-US"]
         case "vi": return ["vi-VT", "en-US"]
-        default: return ["en-US", "ja-JP", "ko-KR", "zh-Hans", "zh-Hant"]
+        case "id": return ["id-ID", "en-US"]
+        case "it": return ["it-IT", "en-US"]
+        case "pt-BR": return ["pt-BR", "en-US"]
+        case "nl": return ["nl-NL", "en-US"]
+        case "uk": return ["uk-UA", "en-US"]
+        case "pl": return ["pl-PL", "en-US"]
+        case "tr": return ["tr-TR", "en-US"]
+        case "ar": return ["ar-SA", "en-US"]
+        case "hi": return ["hi-IN", "en-US"]
+        case "en-GB": return ["en-GB"]
+        default: return ["en-US", "ja-JP", "ko-KR", "zh-Hans", "zh-Hant", "id-ID"]
         }
     }
 }
