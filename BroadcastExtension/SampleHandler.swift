@@ -171,7 +171,7 @@ final class SampleHandler: RPBroadcastSampleHandler {
                 guard seen.insert(t).inserted else { return nil }
                 return RawLine(text: t, box: obs.boundingBox)
             }
-        let lines = Array(rawLines.prefix(24))
+        let lines = Array(rawLines.prefix(12))
 
         guard !lines.isEmpty else {
             if !lastOverlayKey.isEmpty {
