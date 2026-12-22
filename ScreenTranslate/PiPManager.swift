@@ -175,7 +175,7 @@ final class PiPManager: NSObject, ObservableObject {
             // Mask top-right where the PiP window itself sits, to stop
             // recursive window-in-window mirroring.
             UIColor(white: 0.12, alpha: 1).setFill()
-            UIRectFill(CGRect(x: size.width * 0.52, y: 0, width: size.width * 0.48, height: size.height * 0.55))
+            UIRectFill(CGRect(x: size.width * 0.52, y: size.height * 0.45, width: size.width * 0.48, height: size.height * 0.55))
 
             // Translation labels pasted over the original text positions.
             for line in overlayLines where !(line.x > 0.5 && (1 - line.y - line.h) < 0.55) {
