@@ -22,12 +22,13 @@ final class PiPManager: NSObject, ObservableObject {
         if let hostView { return hostView }
         let view = UIView(frame: CGRect(x: 0, y: 0, width: 340, height: 212))
         view.backgroundColor = .black
-        displayLayer.frame = view.bounds
+        displayLayer.frame = CGRect(x: 0, y: 0, width: 160, height: 90)
         displayLayer.videoGravity = .resizeAspect
+        displayLayer.backgroundColor = UIColor(red: 0.05, green: 0.05, blue: 0.08, alpha: 1).cgColor
         var timebase: CMTimebase?
         CMTimebaseCreateWithSourceClock(allocator: kCFAllocatorDefault, sourceClock: CMClockGetHostTimeClock(), timebaseOut: &timebase)
         if let timebase {
-            CMTimebaseSetTime(timebase, time: CMClockGetTime(CMClockGetHostTimeClock()))
+            CMTimebaseSetTime(timebase, time: .zero)
             CMTimebaseSetRate(timebase, rate: 1.0)
             displayLayer.controlTimebase = timebase
         }
@@ -80,7 +81,7 @@ final class PiPManager: NSObject, ObservableObject {
 
         // Keep feeding frames so the layer never stalls.
         refreshTimer?.invalidate()
-        refreshTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
+        refreshTimer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.enqueueFrame() }
         }
     }
@@ -90,8 +91,8 @@ final class PiPManager: NSObject, ObservableObject {
     private func enqueueFrame() {
         guard let pixelBuffer = renderTextFrame(currentText),
               let sampleBuffer = makeSampleBuffer(from: pixelBuffer) else { return }
-        if displayLayer.status == .failed {
-            displayLayer.flushAndRemoveImage()
+        if displayLayer.status == .failed || displayLayer.requiresFlushToResumeDecoding {
+            displayLayer.flush()
         }
         displayLayer.enqueue(sampleBuffer)
     }
@@ -117,15 +118,16 @@ final class PiPManager: NSObject, ObservableObject {
         guard let cgImage = image.cgImage else { return nil }
         var pixelBuffer: CVPixelBuffer?
         let attrs: [String: Any] = [
-            kCVPixelBufferCGImageCompatibilityKey as String: true,
-            kCVPixelBufferCGBitmapContextCompatibilityKey as String: true,
+            kCVPixelBufferIOSurfacePropertiesKey as String: [String: Any](),
+            kCVPixelBufferMetalCompatibilityKey as String: true,
         ]
         let status = CVPixelBufferCreate(
             kCFAllocatorDefault, width, height,
-            kCVPixelFormatType_32BGRA, attrs as CFDictionary, &pixelBuffer
+            kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange, attrs as CFDictionary, &pixelBuffer
         )
         guard status == kCVReturnSuccess, let buffer = pixelBuffer else { return nil }
-        CIContext().render(CIImage(cgImage: cgImage), to: buffer)
+        let ciImage = CIImage(cgImage: cgImage)
+        CIContext().render(ciImage, to: buffer, bounds: CGRect(x: 0, y: 0, width: width, height: height), colorSpace: CGColorSpaceCreateDeviceRGB())
         return buffer
     }
 
@@ -140,7 +142,7 @@ final class PiPManager: NSObject, ObservableObject {
 
         var timing = CMSampleTimingInfo(
             duration: CMTime(value: 1, timescale: 2),
-            presentationTimeStamp: CMClockGetTime(CMClockGetHostTimeClock()),
+            presentationTimeStamp: displayLayer.controlTimebase.map { CMTimebaseGetTime($0) } ?? CMClockGetTime(CMClockGetHostTimeClock()),
             decodeTimeStamp: .invalid
         )
         var sampleBuffer: CMSampleBuffer?
