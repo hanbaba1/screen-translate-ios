@@ -89,7 +89,7 @@ struct ContentView: View {
     private var broadcastSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("实时屏幕翻译").font(.headline)
-            Text("1. 点下面按钮开启屏幕广播，选「屏幕翻译广播」\n2. 点「开启翻译小窗」\n3. 切到游戏、视频或聊天软件（微信 / WhatsApp / Instagram 都行），译文会显示在小窗里")
+            Text("1. 点下面按钮开启屏幕广播，选「屏幕翻译广播」\n2. 点「开启翻译小窗」\n3. 切到游戏、视频或聊天软件（微信 / WhatsApp / Instagram 都行），小窗里显示屏幕画面，译文贴在原文位置")
                 .font(.subheadline)
             Picker("翻译区域", selection: $region) {
                 Text("全屏").tag("full")
@@ -129,7 +129,7 @@ struct ContentView: View {
             }
             // Host view for the PiP display layer (kept tiny, in hierarchy).
             PiPHostView(manager: pip)
-                .frame(width: 160, height: 90)
+                .frame(width: 90, height: 195)
                 .clipShape(RoundedRectangle(cornerRadius: 8))
         }
     }
