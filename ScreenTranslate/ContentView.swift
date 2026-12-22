@@ -291,7 +291,9 @@ struct BroadcastPickerView: UIViewRepresentable {
         let view = RPSystemBroadcastPickerView(
             frame: CGRect(x: 0, y: 0, width: 56, height: 56)
         )
-        view.preferredExtension = Shared.broadcastBundleID
+        if let bundleID = Bundle.main.bundleIdentifier {
+            view.preferredExtension = bundleID + ".broadcast"
+        }
         view.showsMicrophoneButton = false
         return view
     }
